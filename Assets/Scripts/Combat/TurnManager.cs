@@ -14,6 +14,9 @@ namespace FirePillar.Combat
 
         private void Update()
         {
+            if (Phase == BattlePhase.Victory || Phase == BattlePhase.Defeat)
+                return;
+
             if (Phase == BattlePhase.PlayerTurn && ActiveUnit && ActiveUnit.IsPlayerControlled)
             {
                 if (Input.GetKeyDown(KeyCode.Space))
@@ -40,11 +43,21 @@ namespace FirePillar.Combat
             RegisterUnits();
             foreach (var u in Units) u.ResetTurn();
             Phase = BattlePhase.PlayerTurn;
+            EvaluateBattleState();
+            if (Phase == BattlePhase.Victory || Phase == BattlePhase.Defeat)
+                return;
             NextActiveUnit();
         }
 
         private void NextActiveUnit()
         {
+            EvaluateBattleState();
+            if (Phase == BattlePhase.Victory || Phase == BattlePhase.Defeat)
+            {
+                ActiveUnit = null;
+                return;
+            }
+
             var candidates = Units
                 .Where(u => u.IsPlayerControlled && u.CanAct() && u.CurrentTile != null)
                 .ToList();
@@ -69,8 +82,11 @@ namespace FirePillar.Combat
         {
             Debug.Log("EnemyAIAct: starting enemy phase");
 
-            foreach (var enemy in Units.Where(u => !u.IsPlayerControlled && u.CurrentHP > 0))
+            foreach (var enemy in Units.Where(u => !u.IsPlayerControlled && u.CurrentHP > 0).ToList())
             {
+                if (Phase == BattlePhase.Victory || Phase == BattlePhase.Defeat)
+                    break;
+
                 if (enemy.CurrentTile == null)
                 {
                     Debug.LogWarning($"EnemyAIAct: enemy {enemy.UnitName} has no tile, skipping");
@@ -102,15 +118,48 @@ namespace FirePillar.Combat
 
                 Debug.Log("EnemyAIAct: moving toward target");
                 StepToward(enemy, target);
+
+                EvaluateBattleState();
+                if (Phase == BattlePhase.Victory || Phase == BattlePhase.Defeat)
+                    break;
             }
+
+            EvaluateBattleState();
         }
 
 
         private void BeginNewRound()
         {
+            EvaluateBattleState();
+            if (Phase == BattlePhase.Victory || Phase == BattlePhase.Defeat)
+                return;
+
             foreach (var u in Units) u.ResetTurn();
             Phase = BattlePhase.PlayerTurn;
             NextActiveUnit();
+        }
+
+        public void EvaluateBattleState()
+        {
+            if (Units == null) return;
+
+            Units = Units
+                .Where(u => u != null)
+                .ToList();
+
+            bool heroAlive = Units.Any(u => u.IsPlayerControlled && u.CurrentHP > 0);
+            bool enemyAlive = Units.Any(u => !u.IsPlayerControlled && u.CurrentHP > 0);
+
+            if (!heroAlive)
+            {
+                Phase = BattlePhase.Defeat;
+                ActiveUnit = null;
+            }
+            else if (!enemyAlive)
+            {
+                Phase = BattlePhase.Victory;
+                ActiveUnit = null;
+            }
         }
 
         // <<< DEFENSIVE HEURISTIC >>>

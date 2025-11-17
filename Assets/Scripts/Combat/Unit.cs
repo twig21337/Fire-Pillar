@@ -12,12 +12,22 @@ namespace FirePillar.Combat
 
         public Tile CurrentTile;
         public int CurrentHP;
+        public int CurrentMP;
         public int ActionPoints = 2;
         public bool HasActedThisTurn = false;
 
         public List<IAction> Abilities = new List<IAction>();
 
-        private void Awake() => CurrentHP = Stats.MaxHP;
+        private void Awake() => RefillVitals();
+
+        public void RefillVitals()
+        {
+            CurrentHP = Stats.MaxHP;
+            CurrentMP = Stats.MaxMP;
+        }
+
+        public void SpendMP(int amount) => CurrentMP = Mathf.Max(0, CurrentMP - amount);
+        public void RestoreMP(int amount) => CurrentMP = Mathf.Min(Stats.MaxMP, CurrentMP + amount);
 
         public void PlaceAt(Tile tile)
         {

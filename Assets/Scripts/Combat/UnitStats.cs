@@ -5,6 +5,7 @@ namespace FirePillar.Combat
     {
         public int Level = 1;
         public int MaxHP = 20;
+        public int MaxMP = 10;
         public int Attack = 5;
         public int Defense = 2;
         public int Speed = 10;  // initiative

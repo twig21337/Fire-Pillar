@@ -134,6 +134,18 @@ namespace FirePillar.Combat
             hero.UnitName = "Hero";
             hero.IsPlayerControlled = true;
             hero.IsFireImmune = true;
+            hero.Stats = new UnitStats
+            {
+                Level = 1,
+                MaxHP = 35,
+                MaxMP = 12,
+                Attack = 7,
+                Defense = 3,
+                Speed = 12,
+                Move = 4,
+                Range = 1
+            };
+            hero.RefillVitals();
             // Notice: we DO NOT call PlaceAt here, so hero.CurrentTile stays null.
             // The PlacementController will let you click a spawn tile and place this unit.
 
@@ -147,20 +159,51 @@ namespace FirePillar.Combat
             enemy.UnitName = "Enemy Acolyte";
             enemy.IsPlayerControlled = false;
 
+            enemy.Stats = new UnitStats
+            {
+                Level = 1,
+                MaxHP = Random.Range(18, 36),
+                MaxMP = Random.Range(4, 12),
+                Attack = Random.Range(4, 9),
+                Defense = Random.Range(1, 4),
+                Speed = Random.Range(6, 11),
+                Move = Random.Range(3, 5),
+                Range = 1
+            };
+            enemy.RefillVitals();
+
             // Place enemy near top-right corner
-            var enemyTileCoord = new Vector2Int(Width - 2, Height - 2);
-            var enemyTile = GetTile(enemyTileCoord);
+            var enemyTile = FindRandomEnemyTile();
             if (enemyTile != null)
             {
                 enemy.PlaceAt(enemyTile);
             }
             else
             {
-                Debug.LogWarning($"SpawnTestUnits: could not find tile at {enemyTileCoord}");
+                Debug.LogWarning("SpawnTestUnits: could not find a tile for the enemy");
             }
 
             var enemyBolt = enemyGo.AddComponent<FireBolt>();
             enemy.Abilities.Add(enemyBolt);
+        }
+
+        private Tile FindRandomEnemyTile()
+        {
+            const int maxAttempts = 40;
+            for (int i = 0; i < maxAttempts; i++)
+            {
+                int minX = Mathf.Max(0, Width / 2);
+                int minY = Mathf.Max(0, Height / 2);
+                var coord = new Vector2Int(Random.Range(minX, Width), Random.Range(minY, Height));
+                var tile = GetTile(coord);
+                if (tile != null && tile.IsWalkable && tile.Occupant == null)
+                {
+                    return tile;
+                }
+            }
+
+            // fallback to last tile if none found
+            return GetTile(new Vector2Int(Mathf.Max(0, Width - 2), Mathf.Max(0, Height - 2)));
         }
 
     }
