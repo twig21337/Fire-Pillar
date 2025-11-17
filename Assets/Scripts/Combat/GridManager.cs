@@ -128,8 +128,7 @@ namespace FirePillar.Combat
             EnsureInitialized();
 
             // --- HERO (player-controlled, NOT placed yet; PlacementController will place it) ---
-            var heroGo = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            heroGo.name = "Hero";
+            var heroGo = CreateUnitGameObject("Hero", UnitSpriteLibrary.HeroSprite);
             var hero = heroGo.AddComponent<Unit>();
             hero.UnitName = "Hero";
             hero.IsPlayerControlled = true;
@@ -141,8 +140,7 @@ namespace FirePillar.Combat
             hero.Abilities.Add(heroBolt);
 
             // --- ENEMY (AI-controlled, placed far away) ---
-            var enemyGo = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            enemyGo.name = "Enemy Acolyte";
+            var enemyGo = CreateUnitGameObject("Enemy Acolyte", UnitSpriteLibrary.EnemyAcolyteSprite);
             var enemy = enemyGo.AddComponent<Unit>();
             enemy.UnitName = "Enemy Acolyte";
             enemy.IsPlayerControlled = false;
@@ -161,6 +159,26 @@ namespace FirePillar.Combat
 
             var enemyBolt = enemyGo.AddComponent<FireBolt>();
             enemy.Abilities.Add(enemyBolt);
+        }
+
+        private GameObject CreateUnitGameObject(string name, Sprite sprite)
+        {
+            var root = new GameObject(name);
+
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(root.transform, false);
+            visual.transform.localPosition = Vector3.up * 0.6f;
+            visual.transform.localScale = Vector3.one * 0.75f;
+
+            var renderer = visual.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.sortingOrder = 5;
+            renderer.color = Color.white;
+
+            var billboard = visual.AddComponent<BillboardSprite>();
+            billboard.LockVerticalAxis = true;
+
+            return root;
         }
 
     }
